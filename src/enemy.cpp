@@ -41,13 +41,16 @@ void Enemy::Update(float dt) {
 }
 
 void Enemy::TakeDamage(float amount, const std::string& damageType) {
-    (void)amount; (void)damageType;
-    // TODO(enemy): lower hp_ using armor and resist (formula in enemy.hpp).
+    if (amount <= 0.0f) return;
+    const auto it = def_->resist.find(damageType);
+    const float resist = it == def_->resist.end() ? 0.0f : it->second;
+    hp_ -= std::max(kMinDamageDealt, amount * (1.0f - resist) - def_->armor);
 }
 
 void Enemy::ApplySlow(float factor, float duration) {
-    (void)factor; (void)duration;
-    // TODO(enemy): see the comment in enemy.hpp (a stronger slow replaces a weaker one).
+    if (factor <= 0.0f || duration <= 0.0f || factor < slowFactor_) return;
+    slowFactor_ = std::min(factor, 1.0f);
+    slowTimeLeft_ = duration;
 }
 
 void Enemy::Draw(const Assets& assets) const {
